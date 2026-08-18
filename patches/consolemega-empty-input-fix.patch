@@ -20,4 +20,4 @@ index 0000000..0000000 100644
 +                if (cmdlets.size() >= 2 || (cmdlets.size() < 3 && endsWithSpace)) {
                      std::string commandName = cmdlets.front();
                      commandName.erase(remove(commandName.begin(), commandName.end(), ' '), commandName.end());
-
+ 
