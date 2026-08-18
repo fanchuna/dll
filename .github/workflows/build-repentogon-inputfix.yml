@@ -14,11 +14,11 @@ jobs:
       - name: Checkout this repo
         uses: actions/checkout@v4
 
-      - name: Checkout REPENTOGON 1.0.12e
+      - name: Checkout REPENTOGON release/1.0.12
         uses: actions/checkout@v4
         with:
           repository: TeamREPENTOGON/REPENTOGON
-          ref: 1.0.12e
+          ref: release/1.0.12
           path: repentogon
           submodules: recursive
           fetch-depth: 0
