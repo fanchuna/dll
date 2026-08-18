@@ -1,0 +1,73 @@
+name: Build REPENTOGON 1.0.12e with console input fix
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+
+      - name: Checkout REPENTOGON 1.0.12e
+        uses: actions/checkout@v4
+        with:
+          repository: TeamREPENTOGON/REPENTOGON
+          ref: 1.0.12e
+          path: repentogon
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Apply input fix patch
+        shell: pwsh
+        run: |
+          Set-Location $env:GITHUB_WORKSPACE/repentogon
+          git apply -p1 "$env:GITHUB_WORKSPACE/patches/consolemega-empty-input-fix.patch"
+          git diff --check
+
+      - name: Generate version files
+        shell: pwsh
+        run: |
+          Set-Location $env:GITHUB_WORKSPACE/repentogon
+          $version = (Get-Content version.txt -Raw).Trim()
+          "return [[" | Set-Content repentogon/resources/scripts/repentogon_extras/changelog_official_text.lua -Encoding ASCII
+          Get-Content changelog.txt -Raw | Add-Content repentogon/resources/scripts/repentogon_extras/changelog_official_text.lua
+          "]]" | Add-Content repentogon/resources/scripts/repentogon_extras/changelog_official_text.lua
+          "#pragma once" | Set-Content repentogon/Version.h -Encoding ASCII
+          "#define VERSION `"$($version)-inputfix`"" | Add-Content repentogon/Version.h -Encoding ASCII
+          (Get-Content repentogon/resources/scripts/main_ex.lua -Raw) -replace 'dev build', "$($version)-inputfix" | Set-Content repentogon/resources/scripts/main_ex.lua -Encoding ASCII
+
+      - name: Configure CMake
+        run: cmake -G "Visual Studio 17 2022" -A "Win32" -S repentogon -B repentogon/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build repentogon/build --config Release
+
+      - name: Package artifact
+        shell: pwsh
+        run: |
+          $releaseDir = Join-Path $env:GITHUB_WORKSPACE 'repentogon/build/Release'
+          $artifactDir = Join-Path $releaseDir 'artifact'
+          New-Item -ItemType Directory -Force -Path $artifactDir | Out-Null
+          Copy-Item -Path (Join-Path $releaseDir 'resources') -Destination $artifactDir -Recurse -Force
+          Copy-Item -Path (Join-Path $releaseDir 'resources-repentogon') -Destination $artifactDir -Recurse -Force
+          if (Test-Path (Join-Path $releaseDir 'dsound.dll')) { Copy-Item -Path (Join-Path $releaseDir 'dsound.dll') -Destination $artifactDir -Force }
+          if (Test-Path (Join-Path $releaseDir 'launcher.dll')) { Copy-Item -Path (Join-Path $releaseDir 'launcher.dll') -Destination $artifactDir -Force }
+          if (Test-Path (Join-Path $releaseDir 'injector.exe')) { Copy-Item -Path (Join-Path $releaseDir 'injector.exe') -Destination $artifactDir -Force }
+          Copy-Item -Path (Join-Path $releaseDir 'libzhl.dll') -Destination $artifactDir -Force
+          Copy-Item -Path (Join-Path $releaseDir 'zhlREPENTOGON.dll') -Destination $artifactDir -Force
+          Copy-Item -Path (Join-Path $releaseDir 'Lua5.4.dll') -Destination $artifactDir -Force
+          Copy-Item -Path (Join-Path $releaseDir 'freetype.dll') -Destination $artifactDir -Force
+          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'repentogon/changelog.txt') -Destination (Join-Path $artifactDir 'rgon_changelog.txt') -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: REPENTOGON-1.0.12e-inputfix
+          path: repentogon/build/Release/artifact/
+          retention-days: 30
