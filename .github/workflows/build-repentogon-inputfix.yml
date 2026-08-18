@@ -28,7 +28,11 @@ jobs:
         run: |
           Set-Location $env:GITHUB_WORKSPACE/repentogon
           git apply -p1 "$env:GITHUB_WORKSPACE/patches/consolemega-empty-input-fix.patch"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git apply -p1 "$env:GITHUB_WORKSPACE/patches/antlr4-chrono-include.patch"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Generate version files
         shell: pwsh
