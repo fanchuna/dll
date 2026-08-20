@@ -21,3 +21,26 @@ index 0000000..0000000 100644
                      std::string commandName = cmdlets.front();
                      commandName.erase(remove(commandName.begin(), commandName.end(), ' '), commandName.end());
  
+diff --git a/repentogon/ImGuiFeatures/ImGui.cpp b/repentogon/ImGuiFeatures/ImGui.cpp
+index 0000000..0000000 100644
+--- a/repentogon/ImGuiFeatures/ImGui.cpp
++++ b/repentogon/ImGuiFeatures/ImGui.cpp
+@@ -174,6 +174,7 @@ void LoadSettings() {
+ 
+ void LoadSettings() {
+ 	console.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(console.windowName.c_str())));
++	console.enabled = false;
+ 	logViewer.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(logViewer.windowName.c_str())));
+ 	performanceWindow.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(performanceWindow.windowName.c_str())));
+ 	gameOptionsWindow.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(gameOptionsWindow.windowName.c_str())));
+@@ -332,8 +333,8 @@ LRESULT CALLBACK windowProc_hook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
+ 
+ 		// Console should steal focus by default, if visible.
+ 		// Everybody (myself included) has been muscle-memoried into pressing ` and typing a command, we should respect that!
+-		console.enabled = true;
+-		console.reclaimFocus = true;
++		console.enabled = false;
++		console.reclaimFocus = false;
+ 	}
+ 
+ 	if (!menuShown && g_Game->GetConsole()->_state != 0) {
