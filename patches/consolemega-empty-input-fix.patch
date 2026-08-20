@@ -2,7 +2,7 @@ diff --git a/repentogon/ImGuiFeatures/ConsoleMega.h b/repentogon/ImGuiFeatures/C
 index 0000000..0000000 100644
 --- a/repentogon/ImGuiFeatures/ConsoleMega.h
 +++ b/repentogon/ImGuiFeatures/ConsoleMega.h
-@@ -102,7 +102,7 @@ static std::vector<std::string> ParseCommand(std::string command, int size = 0)
+@@ -103,7 +103,7 @@ static std::vector<std::string> ParseCommand(std::string command, int size = 0)
      std::string cmdlet;
      char space = ' ';
      while (std::getline(sstream, cmdlet, space)) {
@@ -11,7 +11,7 @@ index 0000000..0000000 100644
          cmdlets.push_back(cmdlet);
          if (size > 0 && cmdlets.size() == size) {
              break;
-@@ -533,7 +533,8 @@ struct ConsoleMega : ImGuiWindowObject {
+@@ -534,7 +534,8 @@ struct ConsoleMega : ImGuiWindowObject {
                      }
                  }
                  
@@ -25,16 +25,29 @@ diff --git a/repentogon/ImGuiFeatures/ImGui.cpp b/repentogon/ImGuiFeatures/ImGui
 index 0000000..0000000 100644
 --- a/repentogon/ImGuiFeatures/ImGui.cpp
 +++ b/repentogon/ImGuiFeatures/ImGui.cpp
-@@ -174,6 +174,7 @@ void LoadSettings() {
- 
+@@ -157,5 +157,6 @@ bool WindowBeginEx(const char* name, bool* p_open, ImGuiWindowFlags flags = 0) {
+ void SaveSettings() {
+ 	ImGuiContext& g = *GImGui;
++	console.enabled = false;
+ 	console.SaveSettings(FindWindowSettingsByIDEx(ImHashStr(console.windowName.c_str())));
+ 		logViewer.SaveSettings(FindWindowSettingsByIDEx(ImHashStr(logViewer.windowName.c_str())));
+ 		performanceWindow.SaveSettings(FindWindowSettingsByIDEx(ImHashStr(performanceWindow.windowName.c_str())));
+@@ -172,5 +173,6 @@ void SaveSettings() {
  void LoadSettings() {
  	console.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(console.windowName.c_str())));
 +	console.enabled = false;
  	logViewer.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(logViewer.windowName.c_str())));
  	performanceWindow.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(performanceWindow.windowName.c_str())));
  	gameOptionsWindow.LoadSettings(FindWindowSettingsByIDEx(ImHashStr(gameOptionsWindow.windowName.c_str())));
-@@ -332,8 +333,8 @@ LRESULT CALLBACK windowProc_hook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
+@@ -286,6 +288,7 @@ LRESULT CALLBACK windowProc_hook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
+ 		switch (wParam) {
+ 		case VK_OEM_3: {
+ 			menuShown = true;
++			customImGui.SetVisible("SZX_IMGUI_WINDOW", true);
+ 			break;
+ 		}
  
+@@ -330,7 +333,7 @@ LRESULT CALLBACK windowProc_hook(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
  		// Console should steal focus by default, if visible.
  		// Everybody (myself included) has been muscle-memoried into pressing ` and typing a command, we should respect that!
 -		console.enabled = true;
@@ -44,3 +57,19 @@ index 0000000..0000000 100644
  	}
  
  	if (!menuShown && g_Game->GetConsole()->_state != 0) {
+@@ -594,7 +597,6 @@ void __stdcall RunImGui(HDC hdc) {
+ 		if (ImGui::BeginMainMenuBar()) {
+ 			ImGui::MenuItem(ICON_FA_CHEVRON_LEFT"",NULL,&menuShown);
+ 			if (ImGui::BeginMenu(LANG.BAR_TOOLS)) {
+-				ImGui::MenuItem(LANG.BAR_DEBUG_CONSOLE, NULL, &console.enabled);
+ 				ImGui::MenuItem(LANG.BAR_LOG_VIEWER, NULL, &logViewer.enabled);
+ 				ImGui::MenuItem(LANG.BAR_GAME_OPTIONS, NULL, &gameOptionsWindow.enabled);
+ 				ImGui::MenuItem(LANG.BAR_PERFORMANCE, NULL, &performanceWindow.enabled);
+@@ -624,4 +626,4 @@ void __stdcall RunImGui(HDC hdc) {
+-	// render console very late to make auto-focus work properly
+-	console.Draw(menuShown);
++	console.enabled = false;
++	console.reclaimFocus = false;
+ 
+ 	RenderLuamodErrorPopup(); //above the konsol
+ 
